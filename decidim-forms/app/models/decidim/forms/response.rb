@@ -11,6 +11,7 @@ module Decidim
       belongs_to :user, class_name: "Decidim::User", foreign_key: "decidim_user_id", optional: true
       belongs_to :questionnaire, class_name: "Questionnaire", foreign_key: "decidim_questionnaire_id", counter_cache: :responses_count
       belongs_to :question, class_name: "Question", foreign_key: "decidim_question_id"
+      belongs_to :submission, class_name: "Submission", foreign_key: "decidim_submission_id", inverse_of: :responses
 
       has_many :choices,
                class_name: "ResponseChoice",
@@ -41,6 +42,21 @@ module Decidim
                                             .where(questionnaire: questionnaires)
 
         responses.pluck(:decidim_user_id).flatten.compact.uniq
+      end
+
+      # Public: the text of a short or long response, nil for the other question types.
+      def text_value
+        value if value.is_a?(String) && question.question_type.in?(%w(short_response long_response))
+      end
+
+      # Public: the chosen options as Hashes with "option", "text" (free text), "label" (only for a deleted option) and,
+      # for matrix questions, "row". A sorting keeps its rank order.
+      def selections
+        return [] unless question.multiple_choice?
+        return Array.wrap(value).grep(Hash) unless question.matrix?
+        return [] unless value.is_a?(Hash)
+
+        value.flat_map { |row_id, choices| Array.wrap(choices).grep(Hash).map { |choice| choice.merge("row" => row_id.to_i) } }
       end
 
       def organization
