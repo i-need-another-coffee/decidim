@@ -30,7 +30,6 @@ module Decidim
               id: resource.scope.try(:id),
               name: resource.scope.try(:name) || empty_translatable
             },
-            scopes_enabled: resource.scopes_enabled,
             included_at: resource.included_at,
             closing_date: resource.closing_date,
             created_by: resource.created_by,

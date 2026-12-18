@@ -44,7 +44,6 @@ module Decidim
       field :promoted, Boolean, "If this assembly is promoted (therefore in the homepage)", null: true
       field :published_at, Decidim::Core::DateTimeType, "The time this assembly was published", null: false
       field :purpose_of_action, Decidim::Core::TranslatedFieldType, "Purpose of action", null: true
-      field :scopes_enabled, Boolean, "If this assembly has scopes enabled", null: true
       field :short_description, Decidim::Core::TranslatedFieldType, "The sort description of this assembly", null: true
       field :slug, String, "The slug of this assembly", null: false
       field :special_features, Decidim::Core::TranslatedFieldType, "Special features of this assembly", null: true

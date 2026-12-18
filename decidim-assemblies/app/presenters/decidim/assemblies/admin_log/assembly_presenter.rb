@@ -28,7 +28,6 @@ module Decidim
             promoted: :boolean,
             published_at: :date,
             reference: :string,
-            scopes_enabled: :boolean,
             short_description: :i18n,
             slug: :default,
             subtitle: :i18n,
