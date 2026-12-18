@@ -17,7 +17,6 @@ describe "Decidim::Api::QueryType" do
     {
       "attachments" => [],
       "attachmentCollections" => [],
-      "categories" => [],
       "children" => [],
       "childrenCount" => 0,
       "closingDate" => assembly.closing_date.iso8601,
@@ -76,9 +75,6 @@ describe "Decidim::Api::QueryType" do
           name {
             translation(locale:"#{locale}")
           }
-        }
-        categories {
-          id
         }
         children {
           id
@@ -228,9 +224,6 @@ describe "Decidim::Api::QueryType" do
           name {
             translation(locale:"#{locale}")
           }
-        }
-        categories {
-          id
         }
         children {
           id

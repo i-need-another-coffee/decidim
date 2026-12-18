@@ -25,12 +25,14 @@ describe "Executing Decidim Taxonomy importer tasks" do
   let!(:subcategory) { Decidim::Maintenance::ImportModels::Category.create!(name: { "en" => "Sub Category 1", "ca" => "Subcategoria 1" }, parent: category, participatory_space: assembly) }
   let!(:another_category) { Decidim::Maintenance::ImportModels::Category.create!(name: { "en" => "Another Category 2", "ca" => "Una Altra Categoria 2" }, participatory_space: participatory_process) }
 
-  let!(:participatory_process) { create(:participatory_process, title: { "en" => "Process" }, organization:, decidim_scope_id: another_scope.id) }
-  let!(:assembly) { create(:assembly, title: { "en" => "Assembly" }, organization:, decidim_scope_id: scope.id, decidim_area_id: area.id) }
+  let!(:participatory_process) { create(:participatory_process, title: { "en" => "Process" }, organization:, decidim_scope_id: another_scope.id, decidim_area_id: area.id) }
+  let!(:assembly) { create(:assembly, title: { "en" => "Assembly" }, organization:) }
 
-  let!(:dummy_component) { create(:dummy_component, name: { "en" => "Dummy component" }, participatory_space: assembly) }
+  # assemblies no longer have scopes or areas, so the component filter can only come from a space
+  # class that still supports them
+  let!(:dummy_component) { create(:dummy_component, name: { "en" => "Dummy component" }, participatory_space: participatory_process) }
   let!(:dummy_resource) { create(:dummy_resource, title: { "en" => "Dummy resource" }, component: dummy_component, scope: nil, decidim_scope_id: sub_scope.id) }
-  let!(:categorization) { Decidim::Maintenance::ImportModels::Categorization.create!(category:, categorizable: dummy_resource) }
+  let!(:categorization) { Decidim::Maintenance::ImportModels::Categorization.create!(category: another_category, categorizable: dummy_resource) }
   # category_nil is here to avoid triggering the category creation in the factory
   let(:settings) { { scopes_enabled: true, scope_id: sub_scope.id } }
 
@@ -72,9 +74,6 @@ describe "Executing Decidim Taxonomy importer tasks" do
       expect(taxonomies["Scope 1"]["children"]["Scope 1 second level"]["resources"]).to eq({
                                                                                              dummy_resource.to_global_id.to_s => "Dummy resource"
                                                                                            })
-      expect(taxonomies["Scope 1"]["resources"]).to eq({
-                                                         assembly.to_global_id.to_s => "Assembly"
-                                                       })
       expect(taxonomies["Scope 2"]["children"]).to eq({})
       expect(taxonomies["Scope 2"]["resources"]).to eq({
                                                          participatory_process.to_global_id.to_s => "Process"
@@ -82,7 +81,7 @@ describe "Executing Decidim Taxonomy importer tasks" do
 
       expect(scope_roots["~ Scopes"]["filters"].count).to eq(2)
       expect(scope_roots["~ Scopes"]["filters"]).to include(
-        "participatory_space_manifests" => %w(assemblies participatory_processes conferences initiatives),
+        "participatory_space_manifests" => %w(participatory_processes conferences initiatives),
         "name" => "~ Scopes",
         "items" => [["Scope 1"], ["Scope 1", "Scope 1 second level"], ["Scope 2"]],
         "components" => []
@@ -99,12 +98,12 @@ describe "Executing Decidim Taxonomy importer tasks" do
       expect(areas_roots.count).to eq(1)
       expect(areas_roots.keys.first).to eq("~ Areas")
       expect(areas_roots["~ Areas"]["taxonomies"].keys).to contain_exactly("Area 1")
-      expect(areas_roots["~ Areas"]["taxonomies"]["Area 1"]["resources"]).to eq({
-                                                                                  assembly.to_global_id.to_s => "Assembly"
-                                                                                })
+      expect(areas_roots["~ Areas"]["taxonomies"]["Area 1"]["resources"]).to eq(
+        { participatory_process.to_global_id.to_s => "Process" }
+      )
       expect(areas_roots["~ Areas"]["filters"].count).to eq(1)
       expect(areas_roots["~ Areas"]["filters"]).to include(
-        "participatory_space_manifests" => %w(assemblies participatory_processes initiatives),
+        "participatory_space_manifests" => %w(participatory_processes initiatives),
         "name" => "~ Areas",
         "items" => [["Area 1"]],
         "components" => []
@@ -117,18 +116,18 @@ describe "Executing Decidim Taxonomy importer tasks" do
       expect(cat_taxonomies.keys).to contain_exactly("Assembly: Assembly", "Participatory process: Process")
       expect(cat_taxonomies["Assembly: Assembly"]["name"]).to eq("en" => "Assembly: Assembly")
       expect(cat_taxonomies["Assembly: Assembly"]["children"]["Category 1"]["name"]).to eq("en" => "Category 1", "ca" => "Categoria 1")
-      expect(cat_taxonomies["Assembly: Assembly"]["children"]["Category 1"]["resources"]).to eq({
-                                                                                                  dummy_resource.to_global_id.to_s => "Dummy resource"
-                                                                                                })
+      expect(cat_taxonomies["Assembly: Assembly"]["children"]["Category 1"]["resources"]).to eq({})
       expect(cat_taxonomies["Assembly: Assembly"]["children"]["Category 1"]["children"]["Sub Category 1"]["name"]).to eq("en" => "Sub Category 1", "ca" => "Subcategoria 1")
       expect(cat_taxonomies["Participatory process: Process"]["name"]).to eq("en" => "Participatory process: Process")
       expect(cat_taxonomies["Participatory process: Process"]["children"]["Another Category 2"]["name"]).to eq("en" => "Another Category 2", "ca" => "Una Altra Categoria 2")
+      expect(cat_taxonomies["Participatory process: Process"]["children"]["Another Category 2"]["resources"]).to eq(
+        { dummy_resource.to_global_id.to_s => "Dummy resource" }
+      )
       expect(categories_roots["~ Categories"]["filters"].count).to eq(1)
       expect(categories_roots["~ Categories"]["filters"]).to include(
-        "internal_name" => "Assembly: Assembly",
+        "internal_name" => "Participatory process: Process",
         "name" => "~ Categories",
-        "items" => [["Assembly: Assembly", "Category 1"],
-                    ["Assembly: Assembly", "Category 1", "Sub Category 1"]],
+        "items" => [["Participatory process: Process", "Another Category 2"]],
         "components" => [
           dummy_component.to_global_id.to_s
         ]
@@ -193,7 +192,7 @@ describe "Executing Decidim Taxonomy importer tasks" do
                 Components: 1
               - Filter name: ~ Scopes
                 Internal name: -
-                Space manifests: assemblies, participatory_processes, conferences, initiatives
+                Space manifests: participatory_processes, conferences, initiatives
                 Items: 3
                 Components: 0
             !Taxonomy imported: Scope 1
@@ -208,8 +207,7 @@ describe "Executing Decidim Taxonomy importer tasks" do
             Created filters: 2
               - ~ Scopes: Dummy component: 1 items
               - ~ Scopes: 3 items
-            Assigned resources: 3
-              - Scope 1: 1 resources
+            Assigned resources: 2
               - Scope 1 second level: 1 resources
               - Scope 2: 1 resources
             Assigned components: 1
@@ -225,7 +223,7 @@ describe "Executing Decidim Taxonomy importer tasks" do
             Filters: 1
               - Filter name: ~ Areas
                 Internal name: -
-                Space manifests: assemblies, participatory_processes, initiatives
+                Space manifests: participatory_processes, initiatives
                 Items: 1
                 Components: 0
             !Taxonomy imported: Area 1
@@ -248,9 +246,9 @@ describe "Executing Decidim Taxonomy importer tasks" do
             1st level taxonomies: 2
             Filters: 1
               - Filter name: ~ Categories
-                Internal name: Assembly: Assembly
+                Internal name: Participatory process: Process
                 Space manifests: -
-                Items: 2
+                Items: 1
                 Components: 1
             !Taxonomy imported: Assembly: Assembly
             !Taxonomy imported: Participatory process: Process
@@ -263,11 +261,11 @@ describe "Executing Decidim Taxonomy importer tasks" do
               - Participatory process: Process
               - Another Category 2
             Created filters: 1
-              - Assembly: Assembly: 2 items
+              - Participatory process: Process: 1 items
             Assigned resources: 1
-              - Category 1: 1 resources
+              - Another Category 2: 1 resources
             Assigned components: 1
-              - Assembly: Assembly: 1 components
+              - Participatory process: Process: 1 components
             Failed resources: 0
             Failed components: 0
       MSG

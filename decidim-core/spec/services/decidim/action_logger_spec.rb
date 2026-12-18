@@ -169,16 +169,6 @@ describe Decidim::ActionLogger do
 
     describe "area" do
       context "when the resource has no area" do
-        context "when the space has an area" do
-          let(:participatory_space) { create(:assembly, organization:, area:) }
-          let(:area) { create(:area, organization:) }
-
-          it "saves the participatory_space area" do
-            subject
-            expect(action_log.area).to eq participatory_space.area
-          end
-        end
-
         context "when the space has no area" do
           it "does not save any area" do
             subject

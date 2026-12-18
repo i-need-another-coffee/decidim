@@ -62,7 +62,7 @@ module Decidim::Maintenance::ImportModels
       it "returns the filters for each space" do
         expect(hash[:filters]).to include(
           {
-            participatory_space_manifests: %w(assemblies participatory_processes initiatives),
+            participatory_space_manifests: %w(participatory_processes initiatives),
             name: root_taxonomy_name,
             items: all_items,
             components: []

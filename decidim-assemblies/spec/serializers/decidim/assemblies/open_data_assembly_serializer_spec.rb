@@ -32,16 +32,13 @@ module Decidim::Assemblies
         expect(serialized).to include(updated_at: resource.updated_at)
         expect(serialized).to include(published_at: resource.published_at)
         expect(serialized).to include(follows_count: resource.follows_count)
-        expect(serialized).to include(decidim_scope_id: resource.decidim_scope_id)
         expect(serialized).to include(participatory_scope: resource.participatory_scope)
         expect(serialized).to include(participatory_structure: resource.participatory_structure)
-        expect(serialized).to include(scopes_enabled: resource.scopes_enabled)
         expect(serialized).to include(access_mode: resource.access_mode)
         expect(serialized).to include(reference: resource.reference)
         expect(serialized).to include(purpose_of_action: resource.purpose_of_action)
         expect(serialized).to include(composition: resource.composition)
         expect(serialized).to include(duration: resource.duration)
-        expect(serialized).to include(participatory_scope: resource.participatory_scope)
         expect(serialized).to include(included_at: resource.included_at)
         expect(serialized).to include(closing_date: resource.closing_date)
         expect(serialized).to include(created_by: resource.created_by)
@@ -55,42 +52,6 @@ module Decidim::Assemblies
         expect(serialized).to include(youtube_handler: resource.youtube_handler)
         expect(serialized).to include(github_handler: resource.github_handler)
         expect(serialized).to include(created_by_other: resource.created_by_other)
-      end
-
-      context "when assembly has area" do
-        let(:area) { create(:area, organization: resource.organization) }
-
-        before do
-          resource.area = area
-          resource.save
-        end
-
-        it "includes the area" do
-          serialized_area = subject.serialize[:area]
-
-          expect(serialized_area).to be_a(Hash)
-
-          expect(serialized_area).to include(id: resource.area.id)
-          expect(serialized_area).to include(name: resource.area.name)
-        end
-      end
-
-      context "when assembly has scope" do
-        let(:scope) { create(:scope, organization: resource.organization) }
-
-        before do
-          resource.scope = scope
-          resource.save
-        end
-
-        it "includes the scope" do
-          serialized_scope = subject.serialize[:scope]
-
-          expect(serialized_scope).to be_a(Hash)
-
-          expect(serialized_scope).to include(id: resource.scope.id)
-          expect(serialized_scope).to include(name: resource.scope.name)
-        end
       end
     end
   end

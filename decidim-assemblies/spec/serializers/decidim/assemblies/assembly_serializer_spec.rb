@@ -27,10 +27,7 @@ module Decidim::Assemblies
         expect(serialized).to include(meta_scope: resource.meta_scope)
         expect(serialized).to include(local_area: resource.local_area)
         expect(serialized).to include(target: resource.target)
-        expect(serialized).to include(decidim_scope_id: resource.decidim_scope_id)
-        expect(serialized).to include(participatory_scope: resource.participatory_scope)
         expect(serialized).to include(participatory_structure: resource.participatory_structure)
-        expect(serialized).to include(scopes_enabled: resource.scopes_enabled)
         expect(serialized).to include(access_mode: resource.access_mode)
         expect(serialized).to include(reference: resource.reference)
         expect(serialized).to include(purpose_of_action: resource.purpose_of_action)
@@ -50,71 +47,6 @@ module Decidim::Assemblies
         expect(serialized).to include(youtube_handler: resource.youtube_handler)
         expect(serialized).to include(github_handler: resource.github_handler)
         expect(serialized).to include(created_by_other: resource.created_by_other)
-      end
-
-      context "when assembly has area" do
-        let(:area) { create(:area, organization: resource.organization) }
-
-        before do
-          resource.area = area
-          resource.save
-        end
-
-        it "includes the area" do
-          serialized_area = subject.serialize[:area]
-
-          expect(serialized_area).to be_a(Hash)
-
-          expect(serialized_area).to include(id: resource.area.id)
-          expect(serialized_area).to include(name: resource.area.name)
-        end
-      end
-
-      context "when assembly has scope" do
-        let(:scope) { create(:scope, organization: resource.organization) }
-
-        before do
-          resource.scope = scope
-          resource.save
-        end
-
-        it "includes the scope" do
-          serialized_scope = subject.serialize[:scope]
-
-          expect(serialized_scope).to be_a(Hash)
-
-          expect(serialized_scope).to include(id: resource.scope.id)
-          expect(serialized_scope).to include(name: resource.scope.name)
-        end
-      end
-
-      context "when assembly has categories" do
-        let!(:category) { create(:category, participatory_space: resource) }
-
-        it "includes the categories" do
-          serialized_assembly_categories = subject.serialize[:categories].first
-          expect(serialized_assembly_categories).to be_a(Hash)
-
-          expect(serialized_assembly_categories).to include(id: category.id)
-          expect(serialized_assembly_categories).to include(name: category.name)
-          expect(serialized_assembly_categories).to include(description: category.description)
-          expect(serialized_assembly_categories).to include(parent_id: category.parent_id)
-        end
-
-        context "when category has subcategories" do
-          let!(:subcategory) { create(:subcategory, parent: category, participatory_space: resource) }
-
-          it "includes the categories" do
-            serialized_assembly_categories = subject.serialize[:categories].first
-
-            expect(serialized_assembly_categories).to be_a(Hash)
-
-            expect(serialized_assembly_categories).to include(id: category.id)
-            expect(serialized_assembly_categories).to include(name: category.name)
-            expect(serialized_assembly_categories).to include(description: category.description)
-            expect(serialized_assembly_categories).to include(parent_id: category.parent_id)
-          end
-        end
       end
 
       context "when assembly has taxonomies" do
