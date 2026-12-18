@@ -21,14 +21,9 @@ module Decidim
             duration: resource.duration,
             participatory_structure: resource.participatory_structure,
             target: resource.target,
-            decidim_scope_id: resource.decidim_scope_id,
             area: {
               id: resource.area.try(:id),
               name: resource.area.try(:name) || empty_translatable
-            },
-            scope: {
-              id: resource.scope.try(:id),
-              name: resource.scope.try(:name) || empty_translatable
             },
             included_at: resource.included_at,
             closing_date: resource.closing_date,
