@@ -35,7 +35,6 @@ module Decidim::Assemblies
         expect(serialized).to include(decidim_scope_id: resource.decidim_scope_id)
         expect(serialized).to include(participatory_scope: resource.participatory_scope)
         expect(serialized).to include(participatory_structure: resource.participatory_structure)
-        expect(serialized).to include(scopes_enabled: resource.scopes_enabled)
         expect(serialized).to include(access_mode: resource.access_mode)
         expect(serialized).to include(reference: resource.reference)
         expect(serialized).to include(purpose_of_action: resource.purpose_of_action)

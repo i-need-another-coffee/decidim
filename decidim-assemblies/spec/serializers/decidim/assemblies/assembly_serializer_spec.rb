@@ -27,10 +27,8 @@ module Decidim::Assemblies
         expect(serialized).to include(meta_scope: resource.meta_scope)
         expect(serialized).to include(local_area: resource.local_area)
         expect(serialized).to include(target: resource.target)
-        expect(serialized).to include(decidim_scope_id: resource.decidim_scope_id)
         expect(serialized).to include(participatory_scope: resource.participatory_scope)
         expect(serialized).to include(participatory_structure: resource.participatory_structure)
-        expect(serialized).to include(scopes_enabled: resource.scopes_enabled)
         expect(serialized).to include(access_mode: resource.access_mode)
         expect(serialized).to include(reference: resource.reference)
         expect(serialized).to include(purpose_of_action: resource.purpose_of_action)
@@ -67,24 +65,6 @@ module Decidim::Assemblies
 
           expect(serialized_area).to include(id: resource.area.id)
           expect(serialized_area).to include(name: resource.area.name)
-        end
-      end
-
-      context "when assembly has scope" do
-        let(:scope) { create(:scope, organization: resource.organization) }
-
-        before do
-          resource.scope = scope
-          resource.save
-        end
-
-        it "includes the scope" do
-          serialized_scope = subject.serialize[:scope]
-
-          expect(serialized_scope).to be_a(Hash)
-
-          expect(serialized_scope).to include(id: resource.scope.id)
-          expect(serialized_scope).to include(name: resource.scope.name)
         end
       end
 

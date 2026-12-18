@@ -21,7 +21,9 @@ module Decidim
 
       # Public: Returns the component Scope
       def scope
-        return participatory_space.scope unless scopes_enabled?
+        unless scopes_enabled?
+          return participatory_space.respond_to?(:scope) ? participatory_space.scope : nil
+        end
 
         participatory_space.scopes.find_by(id: settings.scope_id)
       end
