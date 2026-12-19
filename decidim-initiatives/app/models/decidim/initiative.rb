@@ -23,6 +23,7 @@ module Decidim
     include Decidim::Initiatives::HasArea
     include Decidim::TranslatableResource
     include Decidim::HasResourcePermission
+    # This is the last usage of `Decidim::HasArea`. Make sure you clean the module as well
     include Decidim::HasArea
     include Decidim::FilterableResource
     include Decidim::Reportable

@@ -31,25 +31,6 @@ module Decidim::ParticipatoryProcesses
         expect(serialized).to include(target: resource.target)
         expect(serialized).to include(access_mode: resource.access_mode)
         expect(serialized).to include(promoted: resource.promoted)
-        expect(serialized).to include(scopes_enabled: resource.scopes_enabled)
-      end
-
-      context "when process has area" do
-        let(:area) { create(:area, organization: resource.organization) }
-
-        before do
-          resource.area = area
-          resource.save
-        end
-
-        it "includes the area" do
-          serialized_area = subject.serialize[:area]
-
-          expect(serialized_area).to be_a(Hash)
-
-          expect(serialized_area).to include(id: resource.area.id)
-          expect(serialized_area).to include(name: resource.area.name)
-        end
       end
 
       context "when assembly has taxonomies" do
@@ -64,24 +45,6 @@ module Decidim::ParticipatoryProcesses
 
         it "serializes the taxonomies" do
           expect(subject.serialize[:taxonomies]).to eq(serialized_taxonomies)
-        end
-      end
-
-      context "when process has scope" do
-        let(:scope) { create(:scope, organization: resource.organization) }
-
-        before do
-          resource.scope = scope
-          resource.save
-        end
-
-        it "includes the scope" do
-          serialized_scope = subject.serialize[:scope]
-
-          expect(serialized_scope).to be_a(Hash)
-
-          expect(serialized_scope).to include(id: resource.scope.id)
-          expect(serialized_scope).to include(name: resource.scope.name)
         end
       end
 
@@ -125,35 +88,6 @@ module Decidim::ParticipatoryProcesses
           expect(serialized_participatory_process_phases).to include(end_date: phase.end_date)
           expect(serialized_participatory_process_phases).to include(active: phase.active)
           expect(serialized_participatory_process_phases).to include(position: phase.position)
-        end
-      end
-
-      context "when process has categories" do
-        let!(:category) { create(:category, participatory_space: resource) }
-
-        it "includes the categories" do
-          serialized_participatory_process_categories = subject.serialize[:categories].first
-          expect(serialized_participatory_process_categories).to be_a(Hash)
-
-          expect(serialized_participatory_process_categories).to include(id: category.id)
-          expect(serialized_participatory_process_categories).to include(name: category.name)
-          expect(serialized_participatory_process_categories).to include(description: category.description)
-          expect(serialized_participatory_process_categories).to include(parent_id: category.parent_id)
-        end
-
-        context "when category has subcategories" do
-          let!(:subcategory) { create(:subcategory, parent: category, participatory_space: resource) }
-
-          it "includes the categories" do
-            serialized_participatory_process_categories = subject.serialize[:categories].first
-
-            expect(serialized_participatory_process_categories).to be_a(Hash)
-
-            expect(serialized_participatory_process_categories).to include(id: category.id)
-            expect(serialized_participatory_process_categories).to include(name: category.name)
-            expect(serialized_participatory_process_categories).to include(description: category.description)
-            expect(serialized_participatory_process_categories).to include(parent_id: category.parent_id)
-          end
         end
       end
 

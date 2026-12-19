@@ -23,18 +23,6 @@ describe "Decidim::Api::QueryType" do
           type
           thumbnail
         }
-        categories{
-          id
-          name{
-            translation(locale: "#{locale}")
-          }
-          parent {
-            id
-          }
-          subcategories{
-            id
-          }
-        }
         components{
           id
           name {
@@ -169,7 +157,6 @@ describe "Decidim::Api::QueryType" do
     {
       "accessMode" => participatory_process.access_mode.upcase,
       "attachments" => [],
-      "categories" => [],
       "components" => components,
       "createdAt" => participatory_process.created_at.to_time.iso8601,
       "description" => { "translation" => participatory_process.description[locale] },

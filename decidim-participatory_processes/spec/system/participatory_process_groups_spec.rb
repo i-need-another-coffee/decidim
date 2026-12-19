@@ -374,8 +374,6 @@ describe "Participatory Process Groups" do
   end
 
   context "when participatory processes block is enabled" do
-    let!(:scope) { create(:scope, organization:) }
-    let!(:area) { create(:area, organization:) }
     let!(:participatory_process_group) do
       create(
         :participatory_process_group,
@@ -388,7 +386,6 @@ describe "Participatory Process Groups" do
         :participatory_process,
         :published,
         :past,
-        scope:,
         organization:,
         participatory_process_group:,
         weight: 4
@@ -411,7 +408,6 @@ describe "Participatory Process Groups" do
         :published,
         :active,
         start_date: 1.month.ago,
-        scope:,
         organization:,
         participatory_process_group:,
         weight: 6
@@ -423,7 +419,6 @@ describe "Participatory Process Groups" do
         :published,
         :active,
         start_date: 1.week.ago,
-        area:,
         organization:,
         participatory_process_group:,
         weight: 3
@@ -434,7 +429,6 @@ describe "Participatory Process Groups" do
         :participatory_process,
         :published,
         :upcoming,
-        area:,
         organization:,
         participatory_process_group:,
         weight: 2
@@ -445,8 +439,6 @@ describe "Participatory Process Groups" do
         :participatory_process,
         :published,
         :active,
-        scope:,
-        area:,
         organization:,
         participatory_process_group: create(:participatory_process_group, organization:),
         weight: 1

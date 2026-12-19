@@ -10,7 +10,6 @@ module Decidim
           :participatory_process,
           :unpublished,
           organization:,
-          scope: scope1,
           title: Decidim::Faker::Localized.name,
           subtitle: Decidim::Faker::Localized.name,
           short_description: Decidim::Faker::Localized.sentence,
@@ -23,7 +22,6 @@ module Decidim
         create(
           :participatory_process,
           organization:,
-          scope: scope1,
           title: Decidim::Faker::Localized.name,
           subtitle: Decidim::Faker::Localized.name,
           short_description: Decidim::Faker::Localized.sentence,
