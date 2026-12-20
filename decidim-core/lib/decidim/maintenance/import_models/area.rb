@@ -4,8 +4,8 @@ module Decidim
   module Maintenance
     module ImportModels
       class Area < ApplicationRecord
-        resource_models ["Decidim::ParticipatoryProcess", "Decidim::Initiative", "Decidim::ActionLog"]
-        participatory_space_models ["Decidim::ParticipatoryProcess", "Decidim::Initiative"]
+        resource_models ["Decidim::Initiative", "Decidim::ActionLog"]
+        participatory_space_models ["Decidim::Initiative"]
 
         self.table_name = "decidim_areas"
         belongs_to :area_type, class_name: "Decidim::Maintenance::ImportModels::AreaType", inverse_of: :areas, optional: true
