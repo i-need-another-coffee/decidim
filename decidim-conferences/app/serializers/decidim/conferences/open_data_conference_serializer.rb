@@ -15,13 +15,7 @@ module Decidim
             location: resource.location,
             objectives: resource.objectives,
             start_date: resource.start_date,
-            end_date: resource.end_date,
-            scopes_enabled: resource.scopes_enabled,
-            decidim_scope_id: resource.decidim_scope_id,
-            scope: {
-              id: resource.scope.try(:id),
-              name: resource.scope.try(:name) || empty_translatable
-            }
+            end_date: resource.end_date
           }
         )
       end

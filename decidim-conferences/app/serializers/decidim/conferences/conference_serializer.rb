@@ -8,7 +8,6 @@ module Decidim
       def serialize
         super.merge(
           {
-            categories: serialize_categories,
             taxonomies:,
             attachments: {
               attachment_collections: serialize_attachment_collections,

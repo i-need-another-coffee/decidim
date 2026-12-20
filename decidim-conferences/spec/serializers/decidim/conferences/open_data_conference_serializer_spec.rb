@@ -29,30 +29,10 @@ module Decidim::Conferences
         expect(serialized).to include(objectives: resource.objectives)
         expect(serialized).to include(start_date: resource.start_date)
         expect(serialized).to include(end_date: resource.end_date)
-        expect(serialized).to include(scopes_enabled: resource.scopes_enabled)
-        expect(serialized).to include(decidim_scope_id: resource.decidim_scope_id)
         expect(serialized).to include(created_at: resource.created_at)
         expect(serialized).to include(updated_at: resource.updated_at)
         expect(serialized).to include(published_at: resource.published_at)
         expect(serialized).to include(follows_count: resource.follows_count)
-      end
-
-      context "when conference has scope" do
-        let(:scope) { create(:scope, organization: resource.organization) }
-
-        before do
-          resource.scope = scope
-          resource.save
-        end
-
-        it "includes the scope" do
-          serialized_scope = subject.serialize[:scope]
-
-          expect(serialized_scope).to be_a(Hash)
-
-          expect(serialized_scope).to include(id: resource.scope.id)
-          expect(serialized_scope).to include(name: resource.scope.name)
-        end
       end
     end
   end

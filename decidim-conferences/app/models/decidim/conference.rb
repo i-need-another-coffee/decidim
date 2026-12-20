@@ -11,7 +11,6 @@ module Decidim
     include Decidim::Participable
     include Decidim::Publicable
     include Decidim::Taxonomizable
-    include Decidim::ScopableParticipatorySpace
     include Decidim::Followable
     include Decidim::HasReference
     include Decidim::Traceable
@@ -29,12 +28,6 @@ module Decidim
     belongs_to :organization,
                foreign_key: "decidim_organization_id",
                class_name: "Decidim::Organization"
-
-    has_many :categories,
-             foreign_key: "decidim_participatory_space_id",
-             foreign_type: "decidim_participatory_space_type",
-             dependent: :destroy,
-             as: :participatory_space
 
     has_many :speakers,
              foreign_key: "decidim_conference_id",
