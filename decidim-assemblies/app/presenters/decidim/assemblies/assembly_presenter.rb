@@ -9,12 +9,6 @@ module Decidim
         assembly.attached_uploader(:hero_image).url
       end
 
-      def area_name
-        return if assembly.area.blank?
-
-        Decidim::AreaPresenter.new(assembly.area).translated_name_with_type
-      end
-
       def creation_date
         formatted_date(assembly.creation_date)
       end

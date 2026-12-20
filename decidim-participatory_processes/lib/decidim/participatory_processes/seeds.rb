@@ -76,7 +76,6 @@ module Decidim
       end
 
       def create_process!(process_group: nil)
-        n = rand(2)
         params = {
           title: Decidim::Faker::Localized.sentence(word_count: 5),
           slug: Decidim::Faker::Internet.unique.slug(words: nil, glue: "-"),
@@ -99,8 +98,7 @@ module Decidim
           participatory_structure: Decidim::Faker::Localized.sentence(word_count: 2),
           start_date: Date.current,
           end_date: 2.months.from_now,
-          participatory_process_group: process_group,
-          scope: n.positive? ? nil : Decidim::Scope.all.sample
+          participatory_process_group: process_group
         }
 
         Decidim.traceability.perform_action!(

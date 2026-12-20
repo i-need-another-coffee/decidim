@@ -70,18 +70,6 @@ module Decidim
       it { is_expected.to be_valid }
     end
 
-    context "when a process is attached to a scope type" do
-      let!(:participatory_process) { create(:participatory_process, scope:, slug: "my-slug", scope_type_max_depth: scope_type, organization:) }
-      let(:scope) { create(:scope, organization:) }
-      let(:organization) { create(:organization) }
-      let(:scope_type) { create(:scope_type, organization:) }
-
-      it "allows destroying the scope type" do
-        scope_type.destroy!
-        expect(participatory_process.reload.scope_type_max_depth).to be_nil
-      end
-    end
-
     describe "#active?" do
       context "when it ends in the past" do
         it "returns false" do

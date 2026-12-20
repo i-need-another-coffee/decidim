@@ -12,7 +12,6 @@ module Decidim
       implements Decidim::Core::TimestampsInterface
       implements Decidim::Core::ReferableInterface
       implements Decidim::Core::FollowableInterface
-      implements Decidim::Core::CategoriesContainerInterface
       implements Decidim::Core::TraceableInterface
 
       description "A conference"

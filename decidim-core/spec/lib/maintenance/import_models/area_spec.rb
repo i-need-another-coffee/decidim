@@ -19,11 +19,6 @@ module Decidim::Maintenance::ImportModels
     let(:root_taxonomy_name) { "~ Areas" }
     let(:resource) { participatory_process }
 
-    before do
-      participatory_process.update!(decidim_area_id: area.id)
-      external_participatory_process.update!(decidim_area_id: external_area.id)
-    end
-
     describe "#name" do
       it "returns the name" do
         expect(subject.name).to eq("en" => "Area 1", "ca" => "Àrea 1")
@@ -31,7 +26,6 @@ module Decidim::Maintenance::ImportModels
     end
 
     it_behaves_like "a resource with taxonomies with no children"
-    it_behaves_like "has resources"
     it_behaves_like "a single root taxonomy"
     it_behaves_like "can be converted to taxonomies"
 
@@ -62,7 +56,7 @@ module Decidim::Maintenance::ImportModels
       it "returns the filters for each space" do
         expect(hash[:filters]).to include(
           {
-            participatory_space_manifests: %w(assemblies participatory_processes initiatives),
+            participatory_space_manifests: %w(initiatives),
             name: root_taxonomy_name,
             items: all_items,
             components: []

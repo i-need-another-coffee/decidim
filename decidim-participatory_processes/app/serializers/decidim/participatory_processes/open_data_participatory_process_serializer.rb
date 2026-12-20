@@ -20,21 +20,12 @@ module Decidim
             participatory_structure: resource.participatory_structure,
             access_mode: resource.access_mode,
             target: resource.target,
-            area: {
-              id: resource.area.try(:id),
-              name: resource.area.try(:name) || empty_translatable
-            },
             participatory_process_group: {
               id: resource.participatory_process_group.try(:id),
               title: resource.participatory_process_group.try(:title) || empty_translatable,
               description: resource.participatory_process_group.try(:description) || empty_translatable,
               remote_hero_image_url: Decidim::ParticipatoryProcesses::ParticipatoryProcessGroupPresenter.new(resource.participatory_process_group).hero_image_url
-            },
-            scope: {
-              id: resource.scope.try(:id),
-              name: resource.scope.try(:name) || empty_translatable
-            },
-            scopes_enabled: resource.scopes_enabled
+            }
           }
         )
       end

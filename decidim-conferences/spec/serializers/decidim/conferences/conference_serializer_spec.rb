@@ -29,26 +29,6 @@ module Decidim::Conferences
         expect(serialized).to include(objectives: resource.objectives)
         expect(serialized).to include(start_date: resource.start_date)
         expect(serialized).to include(end_date: resource.end_date)
-        expect(serialized).to include(scopes_enabled: resource.scopes_enabled)
-        expect(serialized).to include(decidim_scope_id: resource.decidim_scope_id)
-      end
-
-      context "when conference has scope" do
-        let(:scope) { create(:scope, organization: resource.organization) }
-
-        before do
-          resource.scope = scope
-          resource.save
-        end
-
-        it "includes the scope" do
-          serialized_scope = subject.serialize[:scope]
-
-          expect(serialized_scope).to be_a(Hash)
-
-          expect(serialized_scope).to include(id: resource.scope.id)
-          expect(serialized_scope).to include(name: resource.scope.name)
-        end
       end
 
       context "when assembly has taxonomies" do
@@ -63,35 +43,6 @@ module Decidim::Conferences
 
         it "serializes the taxonomies" do
           expect(subject.serialize[:taxonomies]).to eq(serialized_taxonomies)
-        end
-      end
-
-      context "when conference has categories" do
-        let!(:category) { create(:category, participatory_space: resource) }
-
-        it "includes the categories" do
-          serialized_conference_categories = subject.serialize[:categories].first
-          expect(serialized_conference_categories).to be_a(Hash)
-
-          expect(serialized_conference_categories).to include(id: category.id)
-          expect(serialized_conference_categories).to include(name: category.name)
-          expect(serialized_conference_categories).to include(description: category.description)
-          expect(serialized_conference_categories).to include(parent_id: category.parent_id)
-        end
-
-        context "when category has subcategories" do
-          let!(:subcategory) { create(:subcategory, parent: category, participatory_space: resource) }
-
-          it "includes the categories" do
-            serialized_conference_categories = subject.serialize[:categories].first
-
-            expect(serialized_conference_categories).to be_a(Hash)
-
-            expect(serialized_conference_categories).to include(id: category.id)
-            expect(serialized_conference_categories).to include(name: category.name)
-            expect(serialized_conference_categories).to include(description: category.description)
-            expect(serialized_conference_categories).to include(parent_id: category.parent_id)
-          end
         end
       end
 

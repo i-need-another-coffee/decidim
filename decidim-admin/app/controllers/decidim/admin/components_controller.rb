@@ -19,14 +19,15 @@ module Decidim
       def new
         enforce_permission_to :create, :component
 
-        @component = Component.new(
+        attributes = {
           name: default_name(manifest),
           manifest_name: params[:type],
-          participatory_space: current_participatory_space,
-          settings: {
-            scope_id: current_participatory_space.scope.try(:id)
-          }
-        )
+          participatory_space: current_participatory_space
+        }
+
+        attributes.deep_merge!(settings: { scope_id: current_participatory_space.scope.try(:id) }) if current_participatory_space.respond_to?(:scope)
+
+        @component = Component.new(attributes)
 
         @form = form(@component.form_class).from_model(@component)
       end

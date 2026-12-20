@@ -10,7 +10,6 @@ module Decidim
           :conference,
           :unpublished,
           organization:,
-          scope: scope1,
           title: Decidim::Faker::Localized.name,
           short_description: Decidim::Faker::Localized.sentence,
           objectives: Decidim::Faker::Localized.sentence,
@@ -22,7 +21,6 @@ module Decidim
         create(
           :conference,
           organization:,
-          scope: scope1,
           title: Decidim::Faker::Localized.name,
           short_description: Decidim::Faker::Localized.sentence,
           objectives: Decidim::Faker::Localized.sentence,

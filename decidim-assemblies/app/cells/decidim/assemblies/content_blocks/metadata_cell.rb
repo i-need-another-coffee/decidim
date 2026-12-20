@@ -7,7 +7,7 @@ module Decidim
         private
 
         def metadata_items
-          %w(meta_scope developer_group local_area target participatory_scope participatory_structure area_name)
+          %w(meta_scope developer_group local_area target participatory_scope participatory_structure)
         end
 
         def space_presenter

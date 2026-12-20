@@ -10,6 +10,10 @@ module Decidim::Maintenance::ImportModels
 
     include_context "with taxonomy importer model context"
 
+    # scopes were removed from assemblies, so the component filter can only come from a space
+    # class still listed in `participatory_space_models`
+    let(:dummy_component) { create(:dummy_component, name: { "en" => "Dummy Component" }, participatory_space: participatory_process) }
+
     # avoid using factories for this test in case old models are removed
     let(:scope) { described_class.create!(name: { "en" => "Scope 1", "ca" => "Àmbit 1" }, code: "1", decidim_organization_id: organization.id) }
     let(:another_scope) { described_class.create!(name: { "en" => "Scope 2", "ca" => "Àmbit 2" }, code: "2", decidim_organization_id: organization.id) }
@@ -32,15 +36,12 @@ module Decidim::Maintenance::ImportModels
       sub3_scope.update!(part_of: [scope.id, sub2_scope.id, sub3_scope.id]) if sub3_scope
       sub4_scope.update!(part_of: [scope.id, sub2_scope.id, sub3_scope.id, sub4_scope.id]) if sub4_scope
       sub5_scope.update!(part_of: [scope.id, sub2_scope.id, sub3_scope.id, sub4_scope.id, sub5_scope.id]) if sub5_scope
-      assembly.update!(decidim_scope_id: sub2_scope.id, scopes_enabled: space_scopes_enabled) if sub2_scope
-      participatory_process.update!(decidim_scope_id: sub2_scope.id) if sub2_scope
       # as scope settings are disabled now, we need to update the settings directly as it was already there
       # rubocop:disable-next Rails/SkipsModelValidations
       dummy_component.update_column(:settings, {
                                       "global" => settings
                                     })
       dummy_resource.update!(decidim_scope_id: sub4_scope.id) if dummy_resource && sub4_scope
-      external_assembly.update!(decidim_scope_id: external_scope.id, scopes_enabled: true) if external_scope
     end
 
     describe "#name" do
@@ -71,10 +72,7 @@ module Decidim::Maintenance::ImportModels
 
     describe "#resources" do
       it "returns the resources" do
-        expect(sub2_scope.resources).to eq({
-                                             assembly.to_global_id.to_s => assembly.title[I18n.locale.to_s],
-                                             participatory_process.to_global_id.to_s => participatory_process.title[I18n.locale.to_s]
-                                           })
+        expect(sub2_scope.resources).to eq({})
 
         expect(sub4_scope.resources).to eq({ dummy_resource.to_global_id.to_s => dummy_resource.title[I18n.locale.to_s] })
       end
@@ -128,7 +126,6 @@ module Decidim::Maintenance::ImportModels
         let!(:sub4_scope) { nil }
         let!(:sub5_scope) { nil }
         let(:external_scope) { nil }
-        let(:internal_name) { "#{root_taxonomy_name}: #{dummy_component.name[I18n.locale.to_s]}" }
         let(:title) { subject.name }
         let(:participatory_space_manifests) { described_class.participatory_space_classes.map { |cls| cls.name.sub(/\ADecidim::/, "").underscore.pluralize } }
 
@@ -137,12 +134,6 @@ module Decidim::Maintenance::ImportModels
             {
               taxonomies: { title[I18n.locale.to_s] => subject.taxonomies },
               filters: [
-                {
-                  name: root_taxonomy_name,
-                  internal_name:,
-                  items: [[title[I18n.locale.to_s]]],
-                  components: [dummy_component.to_global_id.to_s]
-                },
                 {
                   name: root_taxonomy_name,
                   items: [[title[I18n.locale.to_s]]],
@@ -189,76 +180,18 @@ module Decidim::Maintenance::ImportModels
           scope.name[I18n.locale.to_s] => scope.taxonomies,
           another_scope.name[I18n.locale.to_s] => another_scope.taxonomies
         )
-        expect(hash[:filters].count).to eq(2)
+        expect(hash[:filters].count).to eq(1)
       end
 
       it "returns the filters for each space" do
         expect(hash[:filters]).to include(
           {
-            participatory_space_manifests: %w(assemblies participatory_processes conferences initiatives),
+            participatory_space_manifests: %w(initiatives),
             name: root_taxonomy_name,
             items: all_items,
             components: []
           }
         )
-      end
-
-      it "returns the filters for each component" do
-        expect(hash[:filters]).to include(
-          {
-            name: root_taxonomy_name,
-            internal_name: "#{root_taxonomy_name}: Dummy Component",
-            items: [
-              [
-                "Scope 1",
-                "Scope 1 second level",
-                "Scope 1 third level"
-              ],
-              [
-                "Scope 1",
-                "Scope 1 second level",
-                "Scope 1 third level > Scope 1 fourth level"
-              ],
-              [
-                "Scope 1",
-                "Scope 1 second level",
-                "Scope 1 third level > Scope 1 fourth level > Scope 1 fifth level"
-              ]
-            ],
-            components: [dummy_component.to_global_id.to_s]
-          }
-        )
-      end
-
-      context "when the component has scopes enabled and the space has them disabled" do
-        let(:space_scopes_enabled) { false }
-
-        it "returns the filter for the component with its own scope" do
-          expect(hash[:filters]).to include(
-            {
-              name: root_taxonomy_name,
-              internal_name: "#{root_taxonomy_name}: Dummy Component",
-              items: [
-                [
-                  "Scope 1",
-                  "Scope 1 second level",
-                  "Scope 1 third level"
-                ],
-                [
-                  "Scope 1",
-                  "Scope 1 second level",
-                  "Scope 1 third level > Scope 1 fourth level"
-                ],
-                [
-                  "Scope 1",
-                  "Scope 1 second level",
-                  "Scope 1 third level > Scope 1 fourth level > Scope 1 fifth level"
-                ]
-              ],
-              components: [dummy_component.to_global_id.to_s]
-            }
-          )
-        end
       end
 
       context "when the component has scopes enabled, no scope of its own, and the space has scopes disabled" do
@@ -271,7 +204,7 @@ module Decidim::Maintenance::ImportModels
       end
 
       context "and a component has no taxonomy filters" do
-        let!(:dummy_component) { create(:surveys_component, name: { "en" => "Another Dummy Component" }, participatory_space: assembly) }
+        let!(:dummy_component) { create(:surveys_component, name: { "en" => "Another Dummy Component" }, participatory_space: participatory_process) }
         let(:dummy_resource) { nil }
 
         it "Skips the component" do

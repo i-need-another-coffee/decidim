@@ -5,7 +5,7 @@ module Decidim
     module ImportModels
       class Category < ApplicationRecord
         resource_models []
-        participatory_space_models ["Decidim::Assembly", "Decidim::ParticipatoryProcess", "Decidim::Conference", "Decidim::Initiative"]
+        participatory_space_models ["Decidim::Initiative"]
 
         self.table_name = "decidim_categories"
         belongs_to :participatory_space, foreign_key: "decidim_participatory_space_id", foreign_type: "decidim_participatory_space_type", polymorphic: true

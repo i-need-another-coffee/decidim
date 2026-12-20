@@ -45,7 +45,6 @@ module Decidim
       end
 
       def create_assembly!(parent: nil)
-        n = rand(2)
         params = {
           title: Decidim::Faker::Localized.sentence(word_count: 5),
           slug: Decidim::Faker::Internet.unique.slug(words: nil, glue: "-"),
@@ -66,7 +65,6 @@ module Decidim
           target: Decidim::Faker::Localized.sentence(word_count: 3),
           participatory_scope: Decidim::Faker::Localized.sentence(word_count: 1),
           participatory_structure: Decidim::Faker::Localized.sentence(word_count: 2),
-          scope: n.positive? ? Decidim::Scope.all.sample : nil,
           purpose_of_action: Decidim::Faker::Localized.wrapped("<p>", "</p>") do
             Decidim::Faker::Localized.paragraph(sentence_count: 3)
           end,

@@ -5,7 +5,7 @@ module Decidim
     module ImportModels
       class Scope < ApplicationRecord
         resource_models [
-          "Decidim::Assembly", "Decidim::ParticipatoryProcess", "Decidim::Conference", "Decidim::InitiativesTypeScope",
+          "Decidim::InitiativesTypeScope",
           "Decidim::ActionLog",
           "Decidim::Accountability::Result",
           "Decidim::Budgets::Budget", "Decidim::Budgets::Project",
@@ -13,7 +13,7 @@ module Decidim
           "Decidim::Meetings::Meeting",
           "Decidim::Proposals::Proposal"
         ]
-        participatory_space_models ["Decidim::Assembly", "Decidim::ParticipatoryProcess", "Decidim::Conference", "Decidim::Initiative"]
+        participatory_space_models ["Decidim::Initiative"]
 
         self.table_name = "decidim_scopes"
 

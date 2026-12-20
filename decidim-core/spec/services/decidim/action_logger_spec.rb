@@ -148,16 +148,6 @@ describe Decidim::ActionLogger do
       context "when the resource has no scope" do
         let(:resource) { create(:dummy_resource, component:, scope: nil) }
 
-        context "when the space has a scope" do
-          let(:participatory_space) { create(:participatory_process, organization:, scope:) }
-          let(:scope) { create(:scope, organization:) }
-
-          it "saves the participatory_space scope" do
-            subject
-            expect(action_log.scope).to eq participatory_space.scope
-          end
-        end
-
         context "when the space has no scope" do
           it "does not save any scope" do
             subject
@@ -169,16 +159,6 @@ describe Decidim::ActionLogger do
 
     describe "area" do
       context "when the resource has no area" do
-        context "when the space has an area" do
-          let(:participatory_space) { create(:assembly, organization:, area:) }
-          let(:area) { create(:area, organization:) }
-
-          it "saves the participatory_space area" do
-            subject
-            expect(action_log.area).to eq participatory_space.area
-          end
-        end
-
         context "when the space has no area" do
           it "does not save any area" do
             subject

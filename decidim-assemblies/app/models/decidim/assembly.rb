@@ -25,7 +25,6 @@ module Decidim
     include Decidim::Participable
     include Decidim::Publicable
     include Decidim::Taxonomizable
-    include Decidim::ScopableParticipatorySpace
     include Decidim::Followable
     include Decidim::HasReference
     include Decidim::Traceable
@@ -35,7 +34,6 @@ module Decidim
     include Decidim::Searchable
     include Decidim::HasUploadValidations
     include Decidim::TranslatableResource
-    include Decidim::HasArea
     include Decidim::FilterableResource
     include Decidim::SoftDeletable
     include Decidim::ShareableWithToken
@@ -49,15 +47,6 @@ module Decidim
     belongs_to :organization,
                foreign_key: "decidim_organization_id",
                class_name: "Decidim::Organization"
-    belongs_to :area,
-               foreign_key: "decidim_area_id",
-               class_name: "Decidim::Area",
-               optional: true
-    has_many :categories,
-             foreign_key: "decidim_participatory_space_id",
-             foreign_type: "decidim_participatory_space_type",
-             dependent: :destroy,
-             as: :participatory_space
 
     has_many :components, as: :participatory_space, dependent: :destroy
 

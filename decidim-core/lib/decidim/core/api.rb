@@ -46,7 +46,6 @@ module Decidim
     autoload :StaticPageTopicType, "decidim/api/types/static_page_topic_type"
 
     autoload :BaseInputFilter, "decidim/api/input_filters/base_input_filter"
-    autoload :CategoryInputFilter, "decidim/api/input_filters/category_input_filter"
     autoload :ComponentInputFilter, "decidim/api/input_filters/component_input_filter"
     autoload :HasLocalizedInputFilter, "decidim/api/input_filters/has_localized_input_filter"
     autoload :HasPublishableInputFilter, "decidim/api/input_filters/has_publishable_input_filter"
@@ -68,7 +67,6 @@ module Decidim
     autoload :AuthorInterface, "decidim/api/interfaces/author_interface"
     autoload :AuthorableInterface, "decidim/api/interfaces/authorable_interface"
     autoload :CoauthorableInterface, "decidim/api/interfaces/coauthorable_interface"
-    autoload :CategoriesContainerInterface, "decidim/api/interfaces/categories_container_interface"
     autoload :TaxonomizableInterface, "decidim/api/interfaces/taxonomizable_interface"
     autoload :CategorizableInterface, "decidim/api/interfaces/categorizable_interface"
     autoload :AttachableCollectionInterface, "decidim/api/interfaces/attachable_collection_interface"

@@ -10,12 +10,6 @@ module Decidim
         process.attached_uploader(:hero_image).url
       end
 
-      def area_name
-        return if process.area.blank?
-
-        Decidim::AreaPresenter.new(process.area).translated_name_with_type
-      end
-
       def title(html_escape: false, all_locales: false)
         return unless process
 
