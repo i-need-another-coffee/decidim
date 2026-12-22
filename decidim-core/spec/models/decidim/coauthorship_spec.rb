@@ -45,5 +45,15 @@ describe Decidim::Coauthorship do
         it_behaves_like "followable coauthorable resource"
       end
     end
+
+    context "when the author is a resource that is not visible" do
+      let(:meetings_component) { create(:component, manifest_name: :meetings, participatory_space: coauthorable.component.participatory_space) }
+      let(:author) { create(:meeting, :published, component: meetings_component, private_meeting: true, transparent: false) }
+
+      it "returns a dummy user with the organization" do
+        expect(coauthorship.author).to be_a(Decidim::User)
+        expect(coauthorship.author).to have_attributes(id: 0, organization:)
+      end
+    end
   end
 end
